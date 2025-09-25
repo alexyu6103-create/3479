@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>安勤 (Avalue) 2025-2030 前景與DCF估值分析</title>
+    <title>安勤科技 (3479)不專業翰哥分析報告</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,7 +53,8 @@
 
     <header class="bg-white shadow-sm sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <h1 class="text-2xl md:text-3xl font-bold text-teal-700 text-center">安勤科技 (3479) 2025-2030 營運前景互動儀表板</h1>
+            <h1 class="text-2xl md:text-3xl font-bold text-teal-700 text-center">安勤科技 (3479)不專業翰哥分析報告</h1>
+            <p class="text-sm text-center text-slate-500 mt-2">(內容僅為個人觀點或資訊分享，並非專業投資建議，且不對使用者因遵循該內容所產生的任何投資損失負責。)</p>
         </div>
         <nav class="bg-slate-50 border-b border-slate-200">
              <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex justify-center items-center space-x-2 sm:space-x-4">
@@ -74,9 +75,9 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
                 <div class="space-y-6">
                     <div class="metric-card">
-                        <h3 class="text-lg font-semibold text-slate-500">預估 2025-2026 EPS 年複合成長率 (CAGR)</h3>
+                        <h3 class="text-lg font-semibold text-slate-500">預估 2025-2030 EPS 年複合成長率 (CAGR)</h3>
                         <p id="cagr-value" class="text-5xl font-bold text-teal-600 my-2">--%</p>
-                        <p class="text-sm text-slate-500">基於 2025-2026 年 EPS 成長率推算</p>
+                        <p class="text-sm text-slate-500">基於 2025-2030 年 EPS 成長率推算</p>
                     </div>
                     <div class="metric-card">
                         <h3 class="text-lg font-semibold text-slate-500">2026 vs 2025 EPS 成長率</h3>
@@ -103,8 +104,8 @@
                     <h3 class="text-lg font-semibold text-slate-500">估值參數</h3>
                     <div class="text-sm mt-4 text-left space-y-2 text-slate-600">
                         <p><strong>・起始EPS (2025):</strong> 8.15元</p>
-                        <p><strong>・1-5年成長率:</strong> 21.2%</p>
-                        <p><strong>・6-10年成長率:</strong> 5.0%</p>
+                        <p><strong>・1-5年成長率:</strong> 11.6%</p>
+                        <p><strong>・6-10年成長率:</strong> 3.6%</p>
                         <p><strong>・折現率:</strong> 10.0%</p>
                         <p><strong>・永續成長率:</strong> 2.0%</p>
                     </div>
@@ -232,38 +233,55 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const financialData = {
-                eps: {
-                    labels: ['2025 (預估)', '2026 (預估)'],
-                    values: [8.15, 9.88]
-                }
-            };
+            const initialEps = 8.15;
+            const growthRate1 = 0.116; // 1-5年成長率 (2025-2030 CAGR)
+            const growthRate2 = 0.036;  // 6-10年成長率 (2031-2035)
+            const perpetualGrowthRate = 0.02;
+            const discountRate = 0.10;
+            const eps2026_growth = 0.2123; // 2025-2026年成長率
 
-            const productMixData = {
-                labels: ['醫療與其他', '博弈 (Gaming)', '智慧零售', '工業自動化'],
-                percentages: [48, 22, 18, 12],
-                colors: ['#0d9488', '#14b8a6', '#5eead4', '#99f6e4']
-            };
+            // Calculate EPS for each year from 2025 to 2030 (based on 11.6% CAGR)
+            const epsValues = [initialEps];
+            let currentEps = initialEps;
+            
+            // For the first year, use the specific 2025-2026 growth rate
+            const eps2026 = initialEps * (1 + eps2026_growth);
+            epsValues.push(eps2026);
+            currentEps = eps2026;
 
-            const eps2025 = financialData.eps.values[0];
-            const eps2026 = financialData.eps.values[1];
+            // Calculate subsequent years based on the overall CAGR to meet the 11.6% target
+            // We need to calculate the actual year-on-year growth rate from 2026 to 2030
+            // so that the overall 2025-2030 CAGR is 11.6%.
+            const targetEps2030 = initialEps * Math.pow(1 + growthRate1, 5);
+            const remainingGrowthRate = Math.pow(targetEps2030 / eps2026, 1/4) - 1;
 
-            const yoyGrowth = ((eps2026 / eps2025) - 1) * 100;
-            const cagr = yoyGrowth;
+            for (let i = 2; i <= 5; i++) {
+                currentEps *= (1 + remainingGrowthRate);
+                epsValues.push(currentEps);
+            }
+            
+            const eps2025 = epsValues[0];
+            const eps2030 = epsValues[5];
 
+            // Calculate 2025-2030 CAGR
+            const cagr = (Math.pow(eps2030 / eps2025, 1/5) - 1) * 100;
+
+            // Update Financial Metrics
             document.getElementById('cagr-value').textContent = `${cagr.toFixed(1)}%`;
-            document.getElementById('yoy-growth').textContent = `${yoyGrowth.toFixed(1)}%`;
-
+            document.getElementById('yoy-growth').textContent = (eps2026_growth * 100).toFixed(1) + '%';
+            
+            // Setup EPS Chart
+            const epsLabels = ['2025', '2026', '2027', '2028', '2029', '2030'];
             const epsCtx = document.getElementById('epsChart').getContext('2d');
             new Chart(epsCtx, {
                 type: 'bar',
                 data: {
-                    labels: financialData.eps.labels,
+                    labels: epsLabels,
                     datasets: [{
                         label: 'EPS (元)',
-                        data: financialData.eps.values,
-                        backgroundColor: ['#5eead4', '#0d9488'],
-                        borderColor: ['#14b8a6', '#0f766e'],
+                        data: epsValues.map(v => v.toFixed(2)),
+                        backgroundColor: '#0d9488',
+                        borderColor: '#0f766e',
                         borderWidth: 1,
                         borderRadius: 5
                     }]
@@ -295,6 +313,12 @@
                 }
             });
 
+            // Product Mix Chart
+            const productMixData = {
+                labels: ['醫療與其他', '博弈 (Gaming)', '智慧零售', '工業自動化'],
+                percentages: [48, 22, 18, 12],
+                colors: ['#0d9488', '#14b8a6', '#5eead4', '#99f6e4']
+            };
             const productMixCtx = document.getElementById('productMixChart').getContext('2d');
             new Chart(productMixCtx, {
                 type: 'doughnut',
@@ -324,13 +348,8 @@
                 }
             });
 
+            // Calculate DCF Fair Value
             function calculateDcfFairValue() {
-                const initialEps = 8.15;
-                const growthRate1 = 0.212;
-                const growthRate2 = 0.05;
-                const discountRate = 0.10;
-                const perpetualGrowthRate = 0.02;
-                
                 let totalPresentValue = 0;
                 let lastEps = initialEps;
                 
