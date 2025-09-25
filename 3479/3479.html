@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安勤 (Avalue) 2025-2030 前景與DCF估值分析</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals (Stone/Slate with Teal Accent) -->
+    <!-- Application Structure Plan: A top-down dashboard SPA. Starts with key financial takeaways (EPS forecast, CAGR, and DCF valuation) for immediate insight. Follows with an interactive product mix donut chart for a high-level business overview. Then, allows a deep dive into categorized product lines via a card-based layout. Concludes with a future growth roadmap. This structure guides the user from summary to detail, which is more intuitive for analysis than the report's original linear format. -->
+    <!-- Visualization & Content Choices: 1. EPS Forecast: Goal=Change, Viz=Bar Chart, Interaction=Tooltip, Justification=Clear growth visualization, Lib=Chart.js. 2. CAGR: Goal=Inform, Viz=Key Metric Card, Interaction=None, Justification=Directly answers user query, Lib=JS. 3. DCF Valuation: Goal=Inform, Viz=Key Metric Card, Interaction=None, Justification=Provides a key valuation metric, Lib=JS. 4. Product Mix: Goal=Organize, Viz=Donut Chart, Interaction=Hover tooltips, Justification=Shows composition of revenue drivers, Lib=Chart.js. 5. Product Details: Goal=Inform, Viz=Card Grid, Interaction=None, Justification=Organizes complex info into digestible chunks. Lib=HTML/CSS. 6. Future Roadmap: Goal=Organize, Viz=CSS Timeline, Interaction=Hover details, Justification=Visualizes long-term strategy. Lib=HTML/CSS/JS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .metric-card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            padding: 1.5rem;
+            text-align: center;
+        }
+        .nav-button {
+            transition: all 0.3s ease;
+        }
+        .nav-button.active {
+            background-color: #0d9488;
+            color: white;
+            box-shadow: 0 4px 14px 0 rgb(13 148 136 / 39%);
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <h1 class="text-2xl md:text-3xl font-bold text-teal-700 text-center">安勤科技 (3479) 2025-2030 營運前景互動儀表板</h1>
+        </div>
+        <nav class="bg-slate-50 border-b border-slate-200">
+             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex justify-center items-center space-x-2 sm:space-x-4">
+                <button data-target="financials" class="nav-button active text-sm sm:text-base font-medium text-slate-600 hover:bg-teal-100 py-2 px-3 sm:px-5 rounded-full">財務預測</button>
+                <button data-target="dcf-valuation" class="nav-button text-sm sm:text-base font-medium text-slate-600 hover:bg-teal-100 py-2 px-3 sm:px-5 rounded-full">DCF估值</button>
+                <button data-target="products" class="nav-button text-sm sm:text-base font-medium text-slate-600 hover:bg-teal-100 py-2 px-3 sm:px-5 rounded-full">產品組合</button>
+                <button data-target="deepdive" class="nav-button text-sm sm:text-base font-medium text-slate-600 hover:bg-teal-100 py-2 px-3 sm:px-5 rounded-full">業務詳解</button>
+                <button data-target="future" class="nav-button text-sm sm:text-base font-medium text-slate-600 hover:bg-teal-100 py-2 px-3 sm:px-5 rounded-full">未來展望</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        
+        <section id="financials" class="scroll-mt-24 mb-16">
+            <h2 class="text-2xl font-bold text-center mb-2">財務預測與成長率</h2>
+            <p class="text-center text-slate-600 max-w-3xl mx-auto mb-8">此區塊提供安勤的核心財務預測，包括法人預估的每股盈餘 (EPS) 及其推算的年複合成長率 (CAGR)。這些數據是評估公司未來盈利能力的關鍵指標。</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="space-y-6">
+                    <div class="metric-card">
+                        <h3 class="text-lg font-semibold text-slate-500">預估 2025-2026 EPS 年複合成長率 (CAGR)</h3>
+                        <p id="cagr-value" class="text-5xl font-bold text-teal-600 my-2">--%</p>
+                        <p class="text-sm text-slate-500">基於 2025-2026 年 EPS 成長率推算</p>
+                    </div>
+                    <div class="metric-card">
+                        <h3 class="text-lg font-semibold text-slate-500">2026 vs 2025 EPS 成長率</h3>
+                        <p id="yoy-growth" class="text-5xl font-bold text-teal-600 my-2">--%</p>
+                         <p class="text-sm text-slate-500">顯示短期強勁的增長動能</p>
+                    </div>
+                </div>
+                <div class="bg-white p-4 sm:p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-bold text-center mb-4">每股盈餘 (EPS) 預測 (元)</h3>
+                    <div class="chart-container">
+                        <canvas id="epsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="my-16 border-slate-200">
+
+        <section id="dcf-valuation" class="scroll-mt-24 mb-16">
+            <h2 class="text-2xl font-bold text-center mb-2">DCF 現金流折現估值</h2>
+            <p class="text-center text-slate-600 max-w-3xl mx-auto mb-8">本區塊透過現金流折現 (DCF) 模型，根據您提供的成長與折現參數，估算安勤的每股合理價值。DCF 是一種評估公司內在價值的重要方法，反映其未來獲利能力的現值。</p>
+             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="metric-card md:col-span-1">
+                    <h3 class="text-lg font-semibold text-slate-500">估值參數</h3>
+                    <div class="text-sm mt-4 text-left space-y-2 text-slate-600">
+                        <p><strong>・起始EPS (2025):</strong> 8.15元</p>
+                        <p><strong>・1-5年成長率:</strong> 21.2%</p>
+                        <p><strong>・6-10年成長率:</strong> 5.0%</p>
+                        <p><strong>・折現率:</strong> 10.0%</p>
+                        <p><strong>・永續成長率:</strong> 2.0%</p>
+                    </div>
+                </div>
+                <div class="metric-card md:col-span-2">
+                    <h3 class="text-lg font-semibold text-slate-500">DCF 模型每股合理價</h3>
+                    <p id="dcf-value" class="text-5xl font-bold text-teal-600 my-2">-- 元</p>
+                    <p class="text-sm text-slate-500">根據上述參數，未來現金流折現所得的每股價值</p>
+                </div>
+            </div>
+        </section>
+
+        <hr class="my-16 border-slate-200">
+
+        <section id="products" class="scroll-mt-24 mb-16">
+            <h2 class="text-2xl font-bold text-center mb-2">2025 年產品組合分析</h2>
+            <p class="text-center text-slate-600 max-w-3xl mx-auto mb-8">安勤的營收來源多元化，涵蓋醫療、博弈、零售及工業自動化等多個領域。下方的圖表清晰地展示了各產品線的營收佔比，讓您能快速掌握公司的業務結構。醫療相關產品是目前最重要的營收及獲利來源。</p>
+            <div class="bg-white p-4 sm:p-6 rounded-lg shadow-lg">
+                <h3 class="text-xl font-bold text-center mb-4">預估營收佔比</h3>
+                <div class="chart-container" style="max-width: 450px; height: 350px; md:height: 450px;">
+                    <canvas id="productMixChart"></canvas>
+                </div>
+            </div>
+        </section>
+        
+        <hr class="my-16 border-slate-200">
+
+        <section id="deepdive" class="scroll-mt-24 mb-16">
+            <h2 class="text-2xl font-bold text-center mb-2">核心業務深度解析</h2>
+            <p class="text-center text-slate-600 max-w-3xl mx-auto mb-8">深入了解安勤各大產品線的競爭優勢、成長動能與市場策略。從高毛利的醫療伺服器到穩定貢獻現金流的零售業務，每一塊業務都扮演著不可或缺的角色。</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <div class="bg-white rounded-lg shadow-lg p-6 flex flex-col">
+                    <div class="flex-shrink-0 mb-4">
+                        <h3 class="text-xl font-bold text-teal-700">🚀 醫療：成長火車頭</h3>
+                        <p class="text-sm font-semibold text-slate-500">營收與獲利最大動能</p>
+                    </div>
+                    <div class="flex-grow space-y-3 text-slate-700">
+                        <p><strong>・核心產品：</strong>心導管等醫療伺服器，毛利率近 30%，高於公司平均。</p>
+                        <p><strong>・成長預測：</strong>2025 年醫療業務年增 15-20%，伺服器出貨量 2026 年預計再增 10-15%。</p>
+                        <p><strong>・市場優勢：</strong>客戶為歐洲大廠，長單穩定（>5年），進入障礙高，訂單能見度清晰。</p>
+                        <p><strong>・未來佈局：</strong>成立醫療事業部，整合 Edge AI 與高階伺服器，開發醫療影像計算、AI 預測模型。</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-6 flex flex-col">
+                     <div class="flex-shrink-0 mb-4">
+                        <h3 class="text-xl font-bold text-teal-700">🛠️ 工業與嵌入式：技術基石</h3>
+                        <p class="text-sm font-semibold text-slate-500">穩定成長與多元應用基礎</p>
+                    </div>
+                    <div class="flex-grow space-y-3 text-slate-700">
+                        <p><strong>・產品特性：</strong>強調多 I/O、無風扇、高耐用性與可靠性，適合產線監控、自助機台等 24 小時運作場域。</p>
+                        <p><strong>・重要專案：</strong>2026 年中國車廠自動化專案將放量，華東汽車自動化訂單規模逾 20 億。</p>
+                        <p><strong>・技術創新：</strong>推出新一代 OSM 標準模組，鎖定機器人、無人機、工業車輛等新興應用。</p>
+                         <p><strong>・財務貢獻：</strong>毛利率高於公司平均，為中長期成長動能之一。</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-6 flex flex-col">
+                     <div class="flex-shrink-0 mb-4">
+                        <h3 class="text-xl font-bold text-teal-700">💰 零售與博弈：穩定現金流</h3>
+                        <p class="text-sm font-semibold text-slate-500">專案驅動的營運基石</p>
+                    </div>
+                    <div class="flex-grow space-y-3 text-slate-700">
+                        <p><strong>・零售業務：</strong>日本大型餐飲、ATM、郵局專案持續貢獻，2026 年拓展印度、中亞市場。</p>
+                        <p><strong>・博弈業務：</strong>新增澳洲客戶，客戶黏著度高，維持營收穩定。</p>
+                        <p><strong>・財務特性：</strong>毛利率雖略低於平均，但專案規模大、出貨穩定，是公司重要的現金流來源。</p>
+                        <p><strong>・市場策略：</strong>透過大型專案拓展海外市場能見度。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="my-16 border-slate-200">
+
+        <section id="future" class="scroll-mt-24">
+            <h2 class="text-2xl font-bold text-center mb-2">未來佈局與新興動能</h2>
+             <p class="text-center text-slate-600 max-w-3xl mx-auto mb-12">安勤不僅鞏固現有業務，更積極開拓新市場以創造第二成長曲線。透過關鍵併購與切入高潛力產業，公司正為下一波的成長循環奠定基礎。</p>
+            <div class="space-y-8">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+                    <div class="lg:col-span-1 text-center lg:text-right">
+                        <h3 class="text-2xl font-bold text-teal-600">併購誠屏科技</h3>
+                        <p class="text-lg font-medium text-slate-600">強化顯示器解決方案</p>
+                    </div>
+                    <div class="lg:col-span-2 bg-white rounded-lg shadow-lg p-6">
+                        <p><strong>・策略意義：</strong>補足工業顯示器產品線，從運算平台延伸至終端顯示，提升解決方案整合度與附加價值。</p>
+                        <p><strong>・技術整合：</strong>結合誠屏在高亮度、色彩調教、耐用性等技術，強化客製化能力。</p>
+                        <p><strong>・市場綜效：</strong>共享國際客戶資源，透過交叉銷售 (cross-sell) 擴大市場，預期兩年內顯現效益。</p>
+                    </div>
+                </div>
+
+                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+                    <div class="lg:col-span-1 text-center lg:text-right lg:order-last">
+                        <h3 class="text-2xl font-bold text-teal-600">切入半導體設備</h3>
+                         <p class="text-lg font-medium text-slate-600">打入 Tier 1 供應鏈</p>
+                    </div>
+                    <div class="lg:col-span-2 bg-white rounded-lg shadow-lg p-6 lg:order-first">
+                        <p><strong>・重要突破：</strong>2026 年首度打入半導體設備 Tier 1 供應鏈，成為未來新成長動能。</p>
+                        <p><strong>・出貨預估：</strong>預計年出貨約 6000 台，單案規模近 2 億元。</p>
+                         <p><strong>・目前進度：</strong>已小量出貨，部分產品驗證中，預計 2026 年起放量貢獻營收。</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+                    <div class="lg:col-span-1 text-center lg:text-right">
+                        <h3 class="text-2xl font-bold text-teal-600">前瞻技術佈局</h3>
+                         <p class="text-lg font-medium text-slate-600">電信HPC、AI與國防</p>
+                    </div>
+                    <div class="lg:col-span-2 bg-white rounded-lg shadow-lg p-6">
+                        <p><strong>・電信HPC：</strong>開發電信基站伺服器，單案規模可達數千張主機板，潛力巨大。</p>
+                        <p><strong>・AI 應用：</strong>結合 AI 與機器視覺，耕耘智慧商業大樓、教育等新應用領域。</p>
+                        <p><strong>・國防工業：</strong>持續投入國防 HPC 領域，部分產品已小量出貨，營收將逐季提升。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-800 text-white mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center text-sm text-slate-400">
+            <p>&copy; 2025 Avalue Inc. Analysis. All data is for informational purposes only.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const financialData = {
+                eps: {
+                    labels: ['2025 (預估)', '2026 (預估)'],
+                    values: [8.15, 9.88]
+                }
+            };
+
+            const productMixData = {
+                labels: ['醫療與其他', '博弈 (Gaming)', '智慧零售', '工業自動化'],
+                percentages: [48, 22, 18, 12],
+                colors: ['#0d9488', '#14b8a6', '#5eead4', '#99f6e4']
+            };
+
+            const eps2025 = financialData.eps.values[0];
+            const eps2026 = financialData.eps.values[1];
+
+            const yoyGrowth = ((eps2026 / eps2025) - 1) * 100;
+            const cagr = yoyGrowth;
+
+            document.getElementById('cagr-value').textContent = `${cagr.toFixed(1)}%`;
+            document.getElementById('yoy-growth').textContent = `${yoyGrowth.toFixed(1)}%`;
+
+            const epsCtx = document.getElementById('epsChart').getContext('2d');
+            new Chart(epsCtx, {
+                type: 'bar',
+                data: {
+                    labels: financialData.eps.labels,
+                    datasets: [{
+                        label: 'EPS (元)',
+                        data: financialData.eps.values,
+                        backgroundColor: ['#5eead4', '#0d9488'],
+                        borderColor: ['#14b8a6', '#0f766e'],
+                        borderWidth: 1,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `EPS: ${context.raw} 元`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: '元'
+                            }
+                        }
+                    }
+                }
+            });
+
+            const productMixCtx = document.getElementById('productMixChart').getContext('2d');
+            new Chart(productMixCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: productMixData.labels,
+                    datasets: [{
+                        data: productMixData.percentages,
+                        backgroundColor: productMixData.colors,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            function calculateDcfFairValue() {
+                const initialEps = 8.15;
+                const growthRate1 = 0.212;
+                const growthRate2 = 0.05;
+                const discountRate = 0.10;
+                const perpetualGrowthRate = 0.02;
+                
+                let totalPresentValue = 0;
+                let lastEps = initialEps;
+                
+                // Present value of EPS for the first 5 years
+                for (let i = 1; i <= 5; i++) {
+                    lastEps *= (1 + growthRate1);
+                    const presentValue = lastEps / Math.pow(1 + discountRate, i);
+                    totalPresentValue += presentValue;
+                }
+                
+                // Present value of EPS for years 6 to 10
+                for (let i = 6; i <= 10; i++) {
+                    lastEps *= (1 + growthRate2);
+                    const presentValue = lastEps / Math.pow(1 + discountRate, i);
+                    totalPresentValue += presentValue;
+                }
+                
+                // Terminal value at the end of year 10
+                const terminalValue = (lastEps * (1 + perpetualGrowthRate)) / (discountRate - perpetualGrowthRate);
+                
+                // Present value of the terminal value
+                const pvOfTerminalValue = terminalValue / Math.pow(1 + discountRate, 10);
+                
+                const fairValue = totalPresentValue + pvOfTerminalValue;
+                
+                document.getElementById('dcf-value').textContent = `${fairValue.toFixed(2)} 元`;
+            }
+
+            calculateDcfFairValue();
+
+            const navButtons = document.querySelectorAll('.nav-button');
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetId = button.dataset.target;
+                    const targetSection = document.getElementById(targetId);
+                    
+                    if (targetSection) {
+                        window.scrollTo({
+                            top: targetSection.offsetTop - 120, 
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+
+            const sections = document.querySelectorAll('section');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        document.querySelector('.nav-button.active')?.classList.remove('active');
+                        document.querySelector(`.nav-button[data-target="${id}"]`)?.classList.add('active');
+                    }
+                });
+            }, { rootMargin: "-30% 0px -70% 0px" });
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        });
+    </script>
+</body>
+</html>
